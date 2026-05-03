@@ -70,13 +70,16 @@ export class AudioEngine {
       if (!initialized) return false;
     }
 
-    if (!this.state.hasMicrophonePermission) {
+    if (!this.mediaStream || !this.state.hasMicrophonePermission) {
       const hasPermission = await this.requestMicrophonePermission();
       if (!hasPermission) return false;
     }
 
     try {
-      if (!this.audioContext || !this.mediaStream) return false;
+      if (!this.audioContext || !this.mediaStream) {
+        this.state.isInitialized = false;
+        return false;
+      }
 
       if (this.audioContext.state === 'suspended') {
         await this.audioContext.resume();
@@ -272,6 +275,7 @@ export class AudioEngine {
 
     this.state.isRunning = false;
     this.state.isPaused = false;
+    this.state.isInitialized = false;
   }
 
   destroy(): void {
